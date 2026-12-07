@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Exams{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Exams</h2>
+  <a href="{{ url_for('admin.exam_form') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Exam</a>
+</div>
+
+<form class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name, course code or ID">
+  </div>
+  <div class="col-auto">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for s in ["Draft", "Slot Creation", "Booking Open", "Closed", "Completed"] %}
+      <option value="{{ s }}" {{ "selected" if status == s else "" }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for e in exams %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td><a href="{{ url_for('admin.exam_detail', exam_id=e.id) }}">{{ e.name }}</a></td>
+      <td>{{ e.course.code }}</td>
+      <td>{{ e.exam_type }}</td>
+      <td>{{ m.badge(e.status) }}</td>
+      <td class="text-end">
+        <a href="{{ url_for('admin.exam_detail', exam_id=e.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No exams found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

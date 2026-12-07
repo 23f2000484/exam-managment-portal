@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Slot Form{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ "Edit" if slot else "New" }} Slot &mdash; {{ exam.name }}</h2>
+<p class="text-muted">Minimum length: {{ exam.duration }} minutes. Booking window: {{ exam.booking_start }} &rarr; {{ exam.booking_end }}.</p>
+<form method="POST" class="card p-4 shadow-sm" style="max-width:500px;">
+  <div class="mb-3">
+    <label class="form-label">Date</label>
+    <input type="date" name="date" class="form-control" value="{{ slot.date if slot else '' }}" required>
+  </div>
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Start Time</label>
+      <input type="time" name="start_time" class="form-control" value="{{ slot.start_time if slot else '' }}" required>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">End Time</label>
+      <input type="time" name="end_time" class="form-control" value="{{ slot.end_time if slot else '' }}" required>
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Venue</label>
+    <input type="text" name="venue" class="form-control" value="{{ slot.venue if slot else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Capacity</label>
+    <input type="number" name="capacity" class="form-control" min="1" max="100" value="{{ slot.capacity if slot else '' }}" required>
+  </div>
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

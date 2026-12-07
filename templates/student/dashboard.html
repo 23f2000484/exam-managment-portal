@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Welcome, {{ current_user.name }}</h2>
+
+<div class="row">
+  {{ m.stat_card("Open for Booking", open_exams|length, "bi-journal-check", "primary") }}
+  {{ m.stat_card("Available Slots", available_slots, "bi-calendar-week", "info") }}
+  {{ m.stat_card("My Bookings", booked_count, "bi-bookmark-check", "success") }}
+  {{ m.stat_card("Published Results", published_results|length, "bi-award", "warning") }}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Upcoming Schedule</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in upcoming %}
+        <tr><td>{{ b.exam.name }}</td><td>{{ b.slot.date }}</td><td>{{ b.slot.start_time }}-{{ b.slot.end_time }}</td><td>{{ m.badge(b.status) }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">Nothing booked yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Open for Booking</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Course</th><th></th></tr></thead>
+      <tbody>
+        {% for e in open_exams %}
+        <tr><td>{{ e.name }}</td><td>{{ e.course.code }}</td>
+          <td><a href="{{ url_for('student.exam_detail', exam_id=e.id) }}" class="btn btn-sm btn-primary">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center text-muted">No exams open right now.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">Latest Results</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for b in latest_results %}
+        <tr><td>{{ b.exam.name }}</td><td>{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" class="text-center text-muted">No published results yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

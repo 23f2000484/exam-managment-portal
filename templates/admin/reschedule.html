@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Reschedule Booking{% endblock %}
+{% block content %}
+<h2 class="mb-3">Reschedule Booking #{{ booking.id }}</h2>
+<p class="text-muted">Currently: {{ booking.slot.date }} {{ booking.slot.start_time }}-{{ booking.slot.end_time }}</p>
+
+<form method="POST">
+  {% for s in valid_slots %}
+  <div class="form-check mb-2">
+    <input type="radio" name="slot_id" value="{{ s.id }}" class="form-check-input" required>
+    <label class="form-check-label">
+      {{ s.date }} {{ s.start_time }}-{{ s.end_time }} @ {{ s.venue }} with {{ s.examiner.name }}
+      ({{ s.available_seats }} seats left)
+    </label>
+  </div>
+  {% else %}
+  <p class="text-muted">No other available slots for this exam.</p>
+  {% endfor %}
+  {% if valid_slots %}
+  <button class="btn btn-primary mt-2">Reschedule</button>
+  {% endif %}
+</form>
+{% endblock %}

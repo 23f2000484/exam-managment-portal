@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h2 class="mb-4">Upcoming</h2>
+<table class="table table-sm bg-white shadow-sm mb-4">
+  <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for b in upcoming %}
+    <tr>
+      <td>{{ b.exam.name }}</td><td>{{ b.slot.date }}</td><td>{{ b.slot.start_time }}-{{ b.slot.end_time }}</td>
+      <td>{{ m.badge(b.status) }}</td>
+      <td>
+        {% if b.status == "Booked" and today <= b.exam.booking_end %}
+        <form method="POST" action="{{ url_for('student.cancel', booking_id=b.id) }}">
+          <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this booking?');">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center text-muted">Nothing upcoming.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="mb-4">Full History</h2>
+<table class="table table-sm bg-white shadow-sm">
+  <thead><tr><th>Exam</th><th>Date</th><th>Status</th><th>Log</th></tr></thead>
+  <tbody>
+    {% for b in history %}
+    <tr>
+      <td>{{ b.exam.name }}</td><td>{{ b.slot.date }}</td><td>{{ m.badge(b.status) }}</td>
+      <td class="small text-muted">
+        {% for log in b.logs %}{{ log.action }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="text-center text-muted">No history yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

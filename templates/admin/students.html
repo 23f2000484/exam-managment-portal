@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h2 class="mb-3">Students</h2>
+
+<form class="row g-2 mb-3">
+  <div class="col-auto"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name/email/roll no/ID"></div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>Roll No</th><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.roll_no }}</td>
+      <td><a href="{{ url_for('admin.student_detail', user_id=s.id) }}">{{ s.name }}</a></td>
+      <td>{{ s.email }}</td>
+      <td>{{ m.badge(s.status) }}</td>
+      <td class="text-end">
+        {% if s.status != "Active" %}
+        <form method="POST" action="{{ url_for('admin.user_status', user_id=s.id) }}" class="d-inline">
+          <input type="hidden" name="status" value="Active">
+          <button class="btn btn-sm btn-success">Activate</button>
+        </form>
+        {% else %}
+        <form method="POST" action="{{ url_for('admin.user_status', user_id=s.id) }}" class="d-inline">
+          <input type="hidden" name="status" value="Deactivated">
+          <button class="btn btn-sm btn-outline-danger">Deactivate</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No students found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

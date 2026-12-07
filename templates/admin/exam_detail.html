@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>{{ exam.name }} {{ m.badge(exam.status) }}</h2>
+  <a href="{{ url_for('admin.exam_form', exam_id=exam.id) }}" class="btn btn-outline-primary">Edit Exam</a>
+</div>
+<p class="text-muted">{{ exam.course.code }} &middot; {{ exam.exam_type }} &middot; {{ exam.duration }} min &middot; Max marks {{ exam.max_marks }}</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Timeline</div>
+  <div class="card-body">
+    <table class="table table-sm mb-3">
+      <tr>
+        <td>Slot Creation</td>
+        <td>{{ exam.slot_creation_start }} &rarr; {{ exam.slot_creation_end }}</td>
+        <td>{% if exam.slot_creation_open() %}<span class="badge bg-success">Open now</span>{% else %}<span class="badge bg-secondary">Not open</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Booking</td>
+        <td>{{ exam.booking_start }} &rarr; {{ exam.booking_end }}</td>
+        <td>{% if exam.booking_open() %}<span class="badge bg-success">Open now</span>{% else %}<span class="badge bg-secondary">Not open</span>{% endif %}</td>
+      </tr>
+    </table>
+    <div class="btn-group">
+      <form method="POST" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="Slot Creation">
+        <button class="btn btn-sm btn-outline-info" {{ "disabled" if exam.status != "Draft" else "" }}>Open slot creation</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="Draft">
+        <button class="btn btn-sm btn-outline-secondary" {{ "disabled" if exam.status != "Slot Creation" else "" }}>Close slot creation</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="Booking Open">
+        <button class="btn btn-sm btn-outline-success" {{ "disabled" if exam.status != "Slot Creation" else "" }}>Open booking</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="Closed">
+        <button class="btn btn-sm btn-outline-warning" {{ "disabled" if exam.status != "Booking Open" else "" }}>Close booking</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.exam_status', exam_id=exam.id) }}" class="d-inline">
+        <input type="hidden" name="status" value="Completed">
+        <button class="btn btn-sm btn-outline-primary" {{ "disabled" if exam.status != "Closed" else "" }}>Mark completed</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin.exam_publish', exam_id=exam.id) }}" class="d-inline">
+        <button class="btn btn-sm btn-dark">{{ "Unpublish results" if exam.results_published else "Publish results" }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between">
+    <span>Rubrics (total weightage used: {{ exam.rubrics|sum(attribute="weightage") }}% / 100%, marks {{ exam.total_rubric_marks() }} / {{ exam.max_marks }})</span>
+  </div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Criterion</th><th>Max Marks</th><th>Weightage</th><th></th></tr></thead>
+      <tbody>
+        {% for r in exam.rubrics %}
+        <tr>
+          <td>{{ r.criterion }}</td><td>{{ r.max_marks }}</td><td>{{ r.weightage }}%</td>
+          <td class="text-end">
+            <a href="{{ url_for('admin.rubric_edit', rubric_id=r.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form method="POST" action="{{ url_for('admin.rubric_delete', rubric_id=r.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this rubric?');">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <form method="POST" action="{{ url_for('admin.rubric_add', exam_id=exam.id) }}" class="row g-2">
+      <div class="col-4"><input type="text" name="criterion" class="form-control" placeholder="Criterion" required></div>
+      <div class="col-2"><input type="number" step="0.5" name="max_marks" class="form-control" placeholder="Max marks" required></div>
+      <div class="col-2"><input type="number" step="0.5" name="weightage" class="form-control" placeholder="Weightage %" required></div>
+      <div class="col-3"><input type="text" name="description" class="form-control" placeholder="Description"></div>
+      <div class="col-1"><button class="btn btn-primary">Add</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Assigned Examiners</div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('admin.exam_assign', exam_id=exam.id) }}">
+      {% for ex in examiners %}
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" name="examiner_ids" value="{{ ex.id }}"
+          {{ "checked" if ex in exam.examiners else "" }}>
+        <label class="form-check-label">{{ ex.name }}</label>
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary mt-2">Update Assignment</button>
+    </form>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('admin.exam_delete', exam_id=exam.id) }}">
+  <button class="btn btn-outline-danger" onclick="return confirm('Delete this exam?');">Delete Exam</button>
+</form>
+{% endblock %}

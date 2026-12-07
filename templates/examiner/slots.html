@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}My Slots{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Slots</h2>
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Venue</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for s in slots %}
+    <tr>
+      <td>{{ s.exam.name }}</td><td>{{ s.date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td>
+      <td>{{ s.venue }}</td><td>{{ s.available_seats }}/{{ s.capacity }}</td><td>{{ m.badge(s.status) }}</td>
+      <td class="text-end">
+        <a href="{{ url_for('examiner.slot_detail', slot_id=s.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+        {% if not s.exam.booking_started() and s.active_bookings()|length == 0 and s.status != "Cancelled" %}
+        <a href="{{ url_for('examiner.slot_edit', slot_id=s.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+        <form method="POST" action="{{ url_for('examiner.slot_delete', slot_id=s.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this slot?');">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-center text-muted">No slots yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

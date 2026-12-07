@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Exam Form{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ "Edit" if exam else "New" }} Exam</h2>
+<form method="POST" class="card p-4 shadow-sm" style="max-width:600px;">
+  <div class="mb-3">
+    <label class="form-label">Course</label>
+    <select name="course_id" class="form-select" required>
+      {% for c in courses %}
+      <option value="{{ c.id }}" {{ "selected" if exam and exam.course_id == c.id else "" }}>{{ c.code }} - {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" value="{{ exam.name if exam else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Exam Type</label>
+    <select name="exam_type" class="form-select">
+      {% for t in ["Viva", "Practical", "Project Demo", "Assessment"] %}
+      <option value="{{ t }}" {{ "selected" if exam and exam.exam_type == t else "" }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control">{{ exam.description if exam else '' }}</textarea>
+  </div>
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Duration (minutes)</label>
+      <input type="number" name="duration" class="form-control" value="{{ exam.duration if exam else '' }}" required>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">Max Marks</label>
+      <input type="number" step="0.5" name="max_marks" class="form-control" value="{{ exam.max_marks if exam else '' }}" required>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Slot Creation Start</label>
+      <input type="date" name="slot_creation_start" class="form-control" value="{{ exam.slot_creation_start if exam else '' }}" required>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">Slot Creation End</label>
+      <input type="date" name="slot_creation_end" class="form-control" value="{{ exam.slot_creation_end if exam else '' }}" required>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label">Booking Start</label>
+      <input type="date" name="booking_start" class="form-control" value="{{ exam.booking_start if exam else '' }}" required>
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label">Booking End</label>
+      <input type="date" name="booking_end" class="form-control" value="{{ exam.booking_end if exam else '' }}" required>
+    </div>
+  </div>
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

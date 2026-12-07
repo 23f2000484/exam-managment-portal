@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ exam.name }}{% endblock %}
+{% block content %}
+<h2>{{ exam.name }} {{ m.badge(exam.status) }}</h2>
+<p class="text-muted">{{ exam.course.code }} &middot; {{ exam.exam_type }} &middot; {{ exam.duration }} min &middot; Max marks {{ exam.max_marks }}</p>
+
+{% if exam.rubrics %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Rubric</div>
+  <ul class="list-group list-group-flush">
+    {% for r in exam.rubrics %}
+    <li class="list-group-item">{{ r.criterion }} &mdash; {{ r.max_marks }} marks ({{ r.weightage }}%)</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if existing_booking %}
+<div class="alert alert-info">You already have a {{ existing_booking.status }} booking for this exam on {{ existing_booking.slot.date }}.</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-header">Slots</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Date</th><th>Time</th><th>Venue</th><th>Examiner</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for s in slots %}
+        <tr>
+          <td>{{ s.date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td><td>{{ s.venue }}</td>
+          <td>{{ s.examiner.name }}</td><td>{{ s.available_seats }}/{{ s.capacity }}</td><td>{{ m.badge(s.status) }}</td>
+          <td>
+            {% if exam.booking_open() and not existing_booking and s.status == "Available" %}
+            <form method="POST" action="{{ url_for('student.book', slot_id=s.id) }}">
+              <button class="btn btn-sm btn-primary">Book</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted">No slots yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Welcome, {{ current_user.name }}</h2>
+
+<div class="row">
+  {{ m.stat_card("Assigned Exams", assigned_exams|length, "bi-journal-check", "primary") }}
+  {{ m.stat_card("Slots Created", slot_count, "bi-calendar-week", "info") }}
+  {{ m.stat_card("Students Booked", students_booked, "bi-people", "success") }}
+  {{ m.stat_card("Pending Evaluations", pending_evals|length, "bi-pencil", "warning") }}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Assigned Exams</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for e in assigned_exams %}
+        <tr>
+          <td>{{ e.name }}</td><td>{{ m.badge(e.status) }}</td>
+          <td>{% if e.slot_creation_open() %}
+            <a href="{{ url_for('examiner.slot_new', exam_id=e.id) }}" class="btn btn-sm btn-primary">Create Slot</a>
+          {% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center text-muted">No exams assigned yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Pending Evaluations</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Student</th><th>Exam</th><th>Slot Date</th><th></th></tr></thead>
+      <tbody>
+        {% for b in pending_evals %}
+        <tr>
+          <td>{{ b.student.name }}</td><td>{{ b.exam.name }}</td><td>{{ b.slot.date }}</td>
+          <td><a href="{{ url_for('examiner.evaluate', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">Evaluate</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">Nothing pending.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">Upcoming Slots</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Seats</th></tr></thead>
+      <tbody>
+        {% for s in upcoming_slots %}
+        <tr><td>{{ s.exam.name }}</td><td>{{ s.date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td><td>{{ s.available_seats }}/{{ s.capacity }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No upcoming slots.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

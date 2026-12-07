@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h2 class="mb-3">Search</h2>
+<form class="row g-2 mb-4">
+  <div class="col-auto"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name or ID"></div>
+  <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+</form>
+
+{% if q %}
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-header">Students</div>
+      <ul class="list-group list-group-flush">
+        {% for s in results.students %}
+        <li class="list-group-item"><a href="{{ url_for('admin.student_detail', user_id=s.id) }}">{{ s.name }} ({{ s.roll_no }})</a></li>
+        {% else %}<li class="list-group-item text-muted">No matches.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-header">Examiners</div>
+      <ul class="list-group list-group-flush">
+        {% for e in results.examiners %}
+        <li class="list-group-item"><a href="{{ url_for('admin.examiner_detail', user_id=e.id) }}">{{ e.name }}</a></li>
+        {% else %}<li class="list-group-item text-muted">No matches.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-header">Exams</div>
+      <ul class="list-group list-group-flush">
+        {% for e in results.exams %}
+        <li class="list-group-item"><a href="{{ url_for('admin.exam_detail', exam_id=e.id) }}">{{ e.name }}</a></li>
+        {% else %}<li class="list-group-item text-muted">No matches.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-header">Bookings</div>
+      <ul class="list-group list-group-flush">
+        {% for b in results.bookings %}
+        <li class="list-group-item"><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">Booking #{{ b.id }} {{ m.badge(b.status) }}</a></li>
+        {% else %}<li class="list-group-item text-muted">No matches.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

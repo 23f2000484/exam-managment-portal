@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Slots{% endblock %}
+{% block content %}
+<h2 class="mb-3">All Slots</h2>
+
+<form class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="exam_id" class="form-select">
+      <option value="">All exams</option>
+      {% for e in exams %}
+      <option value="{{ e.id }}" {{ "selected" if exam_id == e.id else "" }}>{{ e.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for s in ["Available", "Full", "Cancelled", "Completed"] %}
+      <option value="{{ s }}" {{ "selected" if status == s else "" }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>Exam</th><th>Examiner</th><th>Date</th><th>Time</th><th>Venue</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for s in slots %}
+    <tr>
+      <td>{{ s.exam.name }}</td><td>{{ s.examiner.name }}</td><td>{{ s.date }}</td>
+      <td>{{ s.start_time }}-{{ s.end_time }}</td><td>{{ s.venue }}</td>
+      <td>{{ s.available_seats }}/{{ s.capacity }}</td><td>{{ m.badge(s.status) }}</td>
+      <td class="text-end">
+        <a href="{{ url_for('admin.slot_change_examiner', slot_id=s.id) }}" class="btn btn-sm btn-outline-primary">Change Examiner</a>
+        {% if s.status != "Cancelled" %}
+        <form method="POST" action="{{ url_for('admin.slot_cancel', slot_id=s.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this slot?');">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="text-center text-muted">No slots found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

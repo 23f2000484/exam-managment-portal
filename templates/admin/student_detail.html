@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<h2>{{ student.name }} {{ m.badge(student.status) }}</h2>
+<p class="text-muted">{{ student.roll_no }} &middot; {{ student.email }} &middot; {{ student.department }}</p>
+
+<div class="card shadow-sm">
+  <div class="card-header">Booking History</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Slot Date</th><th>Status</th><th>Booked At</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">{{ b.exam.name }}</a></td>
+          <td>{{ b.slot.date }}</td><td>{{ m.badge(b.status) }}</td><td>{{ b.booked_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

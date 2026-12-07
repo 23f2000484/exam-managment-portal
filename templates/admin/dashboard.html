@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row">
+  {{ m.stat_card("Courses", counts.courses, "bi-journal-bookmark", "primary") }}
+  {{ m.stat_card("Exams", counts.exams, "bi-pencil-square", "info") }}
+  {{ m.stat_card("Examiners", counts.examiners, "bi-person-badge", "success") }}
+  {{ m.stat_card("Students", counts.students, "bi-people", "warning") }}
+  {{ m.stat_card("Slots", counts.slots, "bi-calendar-week", "secondary") }}
+  {{ m.stat_card("Active Bookings", counts.bookings, "bi-bookmark-check", "danger") }}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Pending Examiner Approvals</div>
+  <div class="card-body">
+    {% if pending_examiners %}
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Name</th><th>Email</th><th>Designation</th><th></th></tr></thead>
+      <tbody>
+        {% for e in pending_examiners %}
+        <tr>
+          <td>{{ e.name }}</td><td>{{ e.email }}</td><td>{{ e.designation }}</td>
+          <td class="text-end">
+            <form method="POST" action="{{ url_for('admin.user_status', user_id=e.id) }}" class="d-inline">
+              <input type="hidden" name="status" value="Active">
+              <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+              <button class="btn btn-sm btn-success">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.user_status', user_id=e.id) }}" class="d-inline">
+              <input type="hidden" name="status" value="Deactivated">
+              <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+              <button class="btn btn-sm btn-outline-danger">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted mb-0">No pending approvals.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Exam Progress</div>
+  <div class="card-body">
+    {% for s in exam_stats %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between">
+        <span>{{ s.exam.name }} {{ m.badge(s.exam.status) }}</span>
+        <span class="small text-muted">{{ s.booked }}/{{ s.capacity }} booked &middot; {{ s.evaluated }}/{{ s.booked }} evaluated</span>
+      </div>
+      <div class="progress mb-1" style="height:6px;">
+        <div class="progress-bar bg-info" style="width: {{ (s.booked / s.capacity * 100) if s.capacity else 0 }}%"></div>
+      </div>
+      <div class="progress" style="height:6px;">
+        <div class="progress-bar bg-success" style="width: {{ (s.evaluated / s.booked * 100) if s.booked else 0 }}%"></div>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No exams yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">Examiner Workload</div>
+  <div class="card-body">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Examiner</th><th>Slots</th><th>Students</th><th>Evaluated</th></tr></thead>
+      <tbody>
+        {% for w in workload %}
+        <tr><td>{{ w.examiner.name }}</td><td>{{ w.slots }}</td><td>{{ w.students }}</td><td>{{ w.evaluated }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% import "_macros.html" as m %}
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>ID</th><th>Student</th><th>Exam</th><th>Slot Date</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for b in bookings %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.student.name }} ({{ b.student.roll_no }})</td>
+      <td>{{ b.exam.name }}</td>
+      <td>{{ b.slot.date }}</td>
+      <td>{{ m.badge(b.status) }}</td>
+      <td class="text-end">
+        <a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No bookings found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

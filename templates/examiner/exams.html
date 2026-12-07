@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}My Exams{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Assigned Exams</h2>
+<div class="row">
+  {% for e in exams %}
+  <div class="col-md-6 mb-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h5>{{ e.name }} {{ m.badge(e.status) }}</h5>
+        <p class="text-muted mb-1">{{ e.course.code }} &middot; {{ e.exam_type }} &middot; {{ e.duration }} min</p>
+        <p class="small">Slot creation: {{ e.slot_creation_start }} &rarr; {{ e.slot_creation_end }}</p>
+        <p class="small">Booking: {{ e.booking_start }} &rarr; {{ e.booking_end }}</p>
+        {% if e.rubrics %}
+        <p class="small mb-1"><strong>Rubrics:</strong></p>
+        <ul class="small">
+          {% for r in e.rubrics %}<li>{{ r.criterion }} ({{ r.max_marks }} marks)</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if e.slot_creation_open() %}
+        <a href="{{ url_for('examiner.slot_new', exam_id=e.id) }}" class="btn btn-primary btn-sm">Create Slot</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">No exams assigned yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

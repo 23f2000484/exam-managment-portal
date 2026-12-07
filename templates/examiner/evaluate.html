@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Evaluate{% endblock %}
+{% block content %}
+<h2 class="mb-3">Evaluate {{ booking.student.name }} ({{ booking.student.roll_no }})</h2>
+<p class="text-muted">{{ exam.name }} &middot; Max marks {{ exam.max_marks }}</p>
+
+<form method="POST" class="card p-4 shadow-sm" style="max-width:500px;">
+  {% for r in rubrics %}
+  <div class="mb-3">
+    <label class="form-label">{{ r.criterion }} (max {{ r.max_marks }})</label>
+    <input type="number" step="0.5" name="score_{{ r.id }}" class="form-control"
+      value="{{ posted.get('score_' ~ r.id) if posted else (booking.evaluation.scores|selectattr('rubric_id', 'equalto', r.id)|map(attribute='marks')|first if booking.evaluation else '') }}"
+      min="0" max="{{ r.max_marks }}" required>
+  </div>
+  {% endfor %}
+  <div class="mb-3">
+    <label class="form-label">Remarks</label>
+    <textarea name="remarks" class="form-control">{{ posted.get('remarks') if posted else (booking.evaluation.remarks if booking.evaluation else '') }}</textarea>
+  </div>
+  <button class="btn btn-primary">Save Evaluation</button>
+</form>
+{% endblock %}

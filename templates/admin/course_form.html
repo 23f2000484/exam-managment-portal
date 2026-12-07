@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Course Form{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ "Edit" if course else "New" }} Course</h2>
+<form method="POST" class="card p-4 shadow-sm" style="max-width:500px;">
+  <div class="mb-3">
+    <label class="form-label">Code</label>
+    <input type="text" name="code" class="form-control" value="{{ course.code if course else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" value="{{ course.name if course else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control">{{ course.description if course else '' }}</textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Credits</label>
+    <input type="number" name="credits" class="form-control" value="{{ course.credits if course else 4 }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      <option value="Active" {{ "selected" if course and course.status == "Active" else "" }}>Active</option>
+      <option value="Inactive" {{ "selected" if course and course.status == "Inactive" else "" }}>Inactive</option>
+    </select>
+  </div>
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

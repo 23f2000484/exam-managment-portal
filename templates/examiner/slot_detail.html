@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Slot #{{ slot.id }}{% endblock %}
+{% block content %}
+<h2>Slot #{{ slot.id }} {{ m.badge(slot.status) }}</h2>
+<p class="text-muted">{{ slot.exam.name }} &middot; {{ slot.date }} {{ slot.start_time }}-{{ slot.end_time }} @ {{ slot.venue }}</p>
+<p>Seats: {{ slot.available_seats }} / {{ slot.capacity }}</p>
+
+<div class="card shadow-sm">
+  <div class="card-header">Booked Students</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Student</th><th>Roll No</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in slot.active_bookings() %}
+        <tr>
+          <td>{{ b.student.name }}</td><td>{{ b.student.roll_no }}</td><td>{{ m.badge(b.status) }}</td>
+          <td>
+            {% if b.status == "Booked" %}
+            <a href="{{ url_for('examiner.evaluate', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">Evaluate</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted">No bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

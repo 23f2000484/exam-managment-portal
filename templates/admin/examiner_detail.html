@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ examiner.name }}{% endblock %}
+{% block content %}
+<h2>{{ examiner.name }} {{ m.badge(examiner.status) }}</h2>
+<p class="text-muted">{{ examiner.email }} &middot; {{ examiner.designation }} &middot; {{ examiner.department }}</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Assigned Exams</div>
+  <div class="card-body">
+    <ul class="list-group">
+      {% for ex in examiner.assigned_exams %}
+      <li class="list-group-item">
+        <a href="{{ url_for('admin.exam_detail', exam_id=ex.id) }}">{{ ex.name }}</a> {{ m.badge(ex.status) }}
+      </li>
+      {% else %}
+      <li class="list-group-item text-muted">No exams assigned.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header">Slots</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Venue</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in examiner.slots %}
+        <tr>
+          <td>{{ s.exam.name }}</td><td>{{ s.date }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td>
+          <td>{{ s.venue }}</td><td>{{ m.badge(s.status) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted">No slots yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

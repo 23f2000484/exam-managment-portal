@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<h2>Booking #{{ booking.id }} {{ m.badge(booking.status) }}</h2>
+<p class="text-muted">{{ booking.student.name }} ({{ booking.student.roll_no }}) &middot; {{ booking.exam.name }}</p>
+<p>Slot: {{ booking.slot.date }} {{ booking.slot.start_time }}-{{ booking.slot.end_time }} @ {{ booking.slot.venue }} with {{ booking.slot.examiner.name }}</p>
+
+<div class="btn-group mb-4">
+  {% if booking.status == "Booked" and not booking.evaluation %}
+  <a href="{{ url_for('admin.booking_reschedule', booking_id=booking.id) }}" class="btn btn-outline-primary">Reschedule</a>
+  <form method="POST" action="{{ url_for('admin.booking_cancel', booking_id=booking.id) }}" class="d-inline">
+    <button class="btn btn-outline-danger" onclick="return confirm('Cancel this booking?');">Cancel Booking</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if booking.evaluation %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Evaluation</div>
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead><tr><th>Criterion</th><th>Marks</th><th>Max</th></tr></thead>
+      <tbody>
+        {% for sc in booking.evaluation.scores %}
+        <tr><td>{{ sc.rubric.criterion }}</td><td>{{ sc.marks }}</td><td>{{ sc.rubric.max_marks }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><strong>Total: {{ booking.evaluation.total_marks }} / {{ booking.exam.max_marks }}</strong></p>
+    <p>Remarks: {{ booking.evaluation.remarks or "-" }}</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-header">History</div>
+  <div class="card-body">
+    <ul class="list-group">
+      {% for log in booking.logs %}
+      <li class="list-group-item">
+        <strong>{{ log.action }}</strong> &mdash; {{ log.details }}
+        <span class="text-muted small">({{ log.created_at.strftime("%Y-%m-%d %H:%M") }}{% if log.user %} by {{ log.user.name }}{% endif %})</span>
+      </li>
+      {% else %}
+      <li class="list-group-item text-muted">No history yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

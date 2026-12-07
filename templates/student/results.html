@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<h2 class="mb-4">My Results</h2>
+
+{% for b in results %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between">
+    <span>{{ b.exam.name }}</span>
+    <a href="{{ url_for('student.scorecard', booking_id=b.id) }}" class="btn btn-sm btn-outline-success">Download Scorecard</a>
+  </div>
+  <div class="card-body">
+    {% for sc in b.evaluation.scores %}
+    <div class="mb-2">
+      <div class="d-flex justify-content-between small">
+        <span>{{ sc.rubric.criterion }}</span><span>{{ sc.marks }} / {{ sc.rubric.max_marks }}</span>
+      </div>
+      <div class="progress" style="height:8px;">
+        <div class="progress-bar" style="width: {{ (sc.marks / sc.rubric.max_marks * 100) if sc.rubric.max_marks else 0 }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="mt-3"><strong>Total: {{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</strong></p>
+    <p class="text-muted">Examiner: {{ b.evaluation.examiner.name }}</p>
+    <p class="text-muted">Remarks: {{ b.evaluation.remarks or "-" }}</p>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No published results yet.</p>
+{% endfor %}
+{% endblock %}

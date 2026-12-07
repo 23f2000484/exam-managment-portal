@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+emp.db
+instance/
+venv/
+.venv/
